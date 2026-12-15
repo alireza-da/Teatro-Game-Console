@@ -212,6 +212,17 @@ int install_map ( char * mapfile, char * dir ){
 
     strcat(new_name, gamename);
 
+    // Ensure the parent directory (e.g. "Games") exists before creating the game subdirectory
+    {
+        char parent[1024];
+        strcpy(parent, new_name);
+        char *last_slash = strrchr(parent, '\\');
+        if ( last_slash ){
+            *last_slash = '\0';
+            CreateDirectoryA(parent, NULL);  // ignore if already exists
+        }
+    }
+
     CreateDirectoryA(new_name,NULL);
 
     strcat(new_name, "\\");
@@ -250,9 +261,9 @@ int install_map ( char * mapfile, char * dir ){
         new_file = fopen(new_name, "rb");
         if ( new_file != NULL ){
             fclose(new_file);
-            return 0;
+            return 0;  // already installed
         }
-        return -1;
+        return -1;  // source file not found
     }
 
     // Read the whole source first so a same-folder install doesn't truncate it
@@ -262,14 +273,14 @@ int install_map ( char * mapfile, char * dir ){
 
     if ( length < 0 ){
         fclose(map_file);
-        return -1;
+        return -2;  // destination write failed
     }
 
     buffer = (char *)malloc(sizeof(char) * (length > 0 ? length : 1));
 
     if ( buffer == NULL ){
         fclose(map_file);
-        return -1;
+        return -2;  // destination write failed
     }
 
     bytes_read = fread(buffer, 1, (size_t)length, map_file);
@@ -279,7 +290,7 @@ int install_map ( char * mapfile, char * dir ){
 
     if ( new_file == NULL ){
         free(buffer);
-        return -1;
+        return -2;  // destination write failed
     }
 
     if ( bytes_read > 0 ){
@@ -301,13 +312,25 @@ int read_rules ( char *rulefile, char *dir){
     int temp_num = 0;
     char temp[1000];
     char var_name[100];
+    size_t len;
 
 
 
     // Forming the address for reading
 
-    strcpy( temp, dir);
-    strcat( temp, "/");
+    strcpy( temp, dir );
+
+    // Convert any forward slashes to backslashes and strip trailing separators
+    len = strlen(temp);
+    for ( size_t k = 0 ; temp[k] != '\0' ; ++k ){
+        if ( temp[k] == '/' ){ temp[k] = '\\'; }
+    }
+    while ( len > 1 && temp[len - 1] == '\\' ){
+        temp[len - 1] = '\0';
+        --len;
+    }
+
+    strcat( temp, "\\" );
     strcat(  temp, rulefile );
 
 
@@ -593,6 +616,17 @@ int install_rules ( char *rulefile, char *dir ){
 
     strcat(new_name, gamename);
 
+    // Ensure the parent directory (e.g. "Games") exists before creating the game subdirectory
+    {
+        char parent[1024];
+        strcpy(parent, new_name);
+        char *last_slash = strrchr(parent, '\\');
+        if ( last_slash ){
+            *last_slash = '\0';
+            CreateDirectoryA(parent, NULL);  // ignore if already exists
+        }
+    }
+
     CreateDirectoryA(new_name,NULL);
 
     strcat(new_name, "\\");
@@ -631,9 +665,9 @@ int install_rules ( char *rulefile, char *dir ){
         new_file = fopen(new_name, "rb");
         if ( new_file != NULL ){
             fclose(new_file);
-            return 0;
+            return 0;  // already installed
         }
-        return -1;
+        return -1;  // source file not found
     }
 
     // Read the whole source first so a same-folder install doesn't truncate it
@@ -643,14 +677,14 @@ int install_rules ( char *rulefile, char *dir ){
 
     if ( length < 0 ){
         fclose(rule_file);
-        return -1;
+        return -2;  // destination write failed
     }
 
     buffer = (char *)malloc(sizeof(char) * (length > 0 ? length : 1));
 
     if ( buffer == NULL ){
         fclose(rule_file);
-        return -1;
+        return -2;  // destination write failed
     }
 
     bytes_read = fread(buffer, 1, (size_t)length, rule_file);
@@ -660,7 +694,7 @@ int install_rules ( char *rulefile, char *dir ){
 
     if ( new_file == NULL ){
         free(buffer);
-        return -1;
+        return -2;  // destination write failed
     }
 
     if ( bytes_read > 0 ){

@@ -309,7 +309,18 @@ int install ( void ) {
 
             SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), FG_LIGHTCYAN);
             SetPosition(cursor_x, cursor_y + 3);
-            printf("Could not find '%s' or '%s' in '%s'.", map_file_name, rule_file_name, directories);
+
+            int source_missing = (im == -1 || ir == -1);
+            int dest_failed    = (im == -2 || ir == -2);
+
+            if ( source_missing ){
+                printf("Could not find '%s' or '%s' in '%s'.", map_file_name, rule_file_name, directories);
+            } else if ( dest_failed ){
+                printf("Could not write to 'Games\\%s\\'. Check folder permissions.", gamename);
+            } else {
+                printf("Installation failed for '%s'.", map_file_name);
+            }
+
             setconsoleThemeDefault();
 
             Sleep(3000);
