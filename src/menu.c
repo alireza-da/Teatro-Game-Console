@@ -197,13 +197,13 @@ int install ( void ) {
     printf("Enter the Game's Name : ");
 
     SetPosition(cursor_x + 4, cursor_y + 3);
-    scanf("%s",&gamename);
+    scanf("%40s",gamename);
 
     c = getchar();
 
     // GETTING THE DIR
 
-    if ( c == '\n' ){
+    if ( c == '\n' || c == '\r' ){
 
         clear();
 
@@ -241,7 +241,32 @@ int install ( void ) {
         printf("Enter the Game's Directory : ");
 
         SetPosition(cursor_x + 4, cursor_y + 3);
-        scanf("%s",&directories);
+        scanf("%99s",directories);
+
+        // Normalize the directory: drop surrounding quotes and trailing separators
+        {
+            int dstart = 0;
+            int dend = (int)strlen(directories) - 1;
+            int original_end = dend;
+
+            while ( dstart <= dend && ( directories[dstart] == '"' || directories[dstart] == ' ' || directories[dstart] == '\t' ) ){
+                ++dstart;
+            }
+
+            while ( dend >= dstart && ( directories[dend] == '"' || directories[dend] == ' ' || directories[dend] == '\t' || directories[dend] == '\\' || directories[dend] == '/' ) ){
+                --dend;
+            }
+
+            if ( dstart > 0 || dend < original_end ){
+                int k = 0;
+                char normalized[100];
+                for ( i = dstart ; i <= dend ; ++i ){
+                    normalized[k++] = directories[i];
+                }
+                normalized[k] = '\0';
+                strcpy(directories, normalized);
+            }
+        }
 
 
         // Making the address of the files and installing them
@@ -254,29 +279,71 @@ int install ( void ) {
 
         strcat(map_file_name, ".txt");
 
-        install_map(map_file_name, directories);
-
         strcpy(rule_file_name, "game-") ;
 
         strcat(rule_file_name, gamename);
 
         strcat(rule_file_name, ".txt");
 
-        install_rules(rule_file_name, directories);
+        // Reject an empty game name before attempting to install anything
+        if ( gamename[0] == '\0' ){
+
+            clear();
+
+            SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), FG_LIGHTCYAN);
+            SetPosition(cursor_x, cursor_y + 3);
+            printf("Game name cannot be empty.");
+            setconsoleThemeDefault();
+
+            Sleep(3000);
+
+            return menu();
+        }
+
+        int im = install_map(map_file_name, directories);
+        int ir = install_rules(rule_file_name, directories);
+
+        if ( im != 0 || ir != 0 ){
+
+            clear();
+
+            SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), FG_LIGHTCYAN);
+            SetPosition(cursor_x, cursor_y + 3);
+            printf("Could not find '%s' or '%s' in '%s'.", map_file_name, rule_file_name, directories);
+            setconsoleThemeDefault();
+
+            Sleep(3000);
+
+            return menu();
+        }
 
 
-        // ADDING THE GAME TO THE LIST
+        // ADDING THE GAME TO THE LIST (skip it if it's already registered)
 
         FILE * game_list;
+        char listed_name[64];
+        int already_listed = 0;
 
-        game_list = fopen("game-list.txt","a");
+        game_list = fopen("game-list.txt","r");
 
-        fputs(gamename, game_list);
+        if ( game_list != NULL ){
+            while ( fscanf(game_list, "%40s", listed_name) != EOF ){
+                if ( strcmp(listed_name, gamename) == 0 ){
+                    already_listed = 1;
+                    break;
+                }
+            }
+            fclose(game_list);
+        }
 
-        fputc('\n', game_list);
-
-
-        fclose(game_list);
+        if ( !already_listed ){
+            game_list = fopen("game-list.txt","a");
+            if ( game_list != NULL ){
+                fputs(gamename, game_list);
+                fputc('\n', game_list);
+                fclose(game_list);
+            }
+        }
 
 
         hidecursor();
@@ -294,6 +361,7 @@ int install ( void ) {
         return menu();
     }
 
+    return menu();
 }
 
 
@@ -318,18 +386,50 @@ int games_func ( void ) {
 
     game_list = fopen("game-list.txt","r");
 
+    // If the game list doesn't exist yet (no games installed), go back to the menu
+    if ( game_list == NULL ){
+
+        clear();
+
+        SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), BG_AQUA);
+        SetPosition(cursor_x, cursor_y + 3);
+        printf("No games installed yet. Use 'Install' to add a game.");
+        setconsoleThemeDefault();
+
+        Sleep(3000);
+
+        return menu();
+    }
+
     while((c=fgetc(game_list))!=EOF){
         if ( c == '\n' ){
             ++number_of_games;
         }
     }
 
+    // If the file exists but is empty, go back to the menu
+    if ( number_of_games == 0 ){
+
+        fclose(game_list);
+
+        clear();
+
+        SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), BG_AQUA);
+        SetPosition(cursor_x, cursor_y + 3);
+        printf("No games installed yet. Use 'Install' to add a game.");
+        setconsoleThemeDefault();
+
+        Sleep(3000);
+
+        return menu();
+    }
+
 
     // Initializing the games array ( 50 char space for each slot )
+    // One extra slot covers a final line without a trailing newline
+    games = ( char ** ) malloc ( sizeof( char * ) * ( number_of_games + 1 ) );
 
-    games = ( char ** ) malloc ( sizeof( char * ) * number_of_games);
-
-    for ( i = 0 ; i < number_of_games ; ++i ){
+    for ( i = 0 ; i < number_of_games + 1 ; ++i ){
         games[i] = ( char * ) malloc ( sizeof( char ) * 50 );
     }
 
@@ -340,11 +440,12 @@ int games_func ( void ) {
 
     i = 0;
 
-    while (fscanf(game_list, "%s\n", games[i])!=EOF){
+    while (fscanf(game_list, "%40s", games[i])!=EOF){
         ++i;
     }
 
-    --i;
+    // Use the number of names actually read
+    number_of_games = i;
 
 
     fclose(game_list);
@@ -511,10 +612,47 @@ int games_func ( void ) {
                 // Read the map and rule files
                 // printf("%s %s\n",map_file_name,rule_file_name);
                 // Sleep(2000);
-                read_map(map_file_name, directories);
+                if ( read_map(map_file_name, directories) != 0 || read_rules(rule_file_name, directories) != 0 ){
+
+                    clear();
+
+                    SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), FG_LIGHTCYAN);
+                    SetPosition(cursor_x, cursor_y + 3);
+                    printf("Could not load game files for '%s'.", gamename);
+                    setconsoleThemeDefault();
+
+                    Sleep(3000);
+
+                    return menu();
+                }
                 // printf("%s\n",map);
                 // Sleep(2000);
-                read_rules(rule_file_name, directories);
+
+                // Make sure a playable character was defined and placed on the map
+                int character_in_map = 0;
+
+                if ( character != '\0' ){
+                    for ( i = 0; i < map_height * (map_width + 1); ++i ){
+                        if ( map[i] == character ){
+                            character_in_map = 1;
+                            break;
+                        }
+                    }
+                }
+
+                if ( character == '\0' || character_in_map == 0 ){
+
+                    clear();
+
+                    SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), FG_LIGHTCYAN);
+                    SetPosition(cursor_x, cursor_y + 3);
+                    printf("'%s' has no valid character. Add a 'character=' rule and put that symbol in the map.", rule_file_name);
+                    setconsoleThemeDefault();
+
+                    Sleep(4000);
+
+                    return menu();
+                }
 
 
 

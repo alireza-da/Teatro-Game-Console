@@ -14,11 +14,11 @@ void fontsize(int a, int b);
 void print_border(int pos_X,int pos_Y,int width,int height);
 //////////////////////////////////////////
 //// FILE AND INSTALL FUNCTIONS //////////////////////////////////
-void read_map ( char * map_file_name, char * directory );
-void read_rules ( char *rulefile, char *dir);
+int read_map ( char * map_file_name, char * directory );
+int read_rules ( char *rulefile, char *dir);
 void print_map ( char * mapstr , char * mapname, char * mapcolor );
-void install_map ( char * mapfile, char * dir );
-void install_rules ( char *rulefile, char *dir );
+int install_map ( char * mapfile, char * dir );
+int install_rules ( char *rulefile, char *dir );
 int install ( void );
 ///////////////////////////////////////////////////////////////////
 //// INTRO AND MENU FUNCTIONS////////////////////////////////////////////////////

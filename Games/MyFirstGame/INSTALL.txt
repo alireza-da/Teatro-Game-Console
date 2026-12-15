@@ -1,0 +1,19 @@
+**HOW TO INSTALL & RUN A GAME**
+
+When you run Teatro, choose 'Install' and enter:
+1. Game Name: MyFirstGame  
+2. Directory: Games/MyFirstGame
+
+Then copy all these files to `Games/MyFirstGame/`:
+- teatro.exe (from build\Debug\)
+- All DLLs from vcpkg's bin folder
+  - SDL2.dll, ogg.dll, vorbis.dll, vorbisenc.dll, vorbisfile.dll
+  - wavpackdll.dll
+- Music files (selectsound.wav, lose.wav, win.wav)
+
+OR use the pre-packaged test copy:
+`cd C:\Code\teatro\Teatro-Game-Console`
+`.\\build\\Debug\\teatro.exe`
+- Select 'Games' → 'MyFirstGame' → Enter
+
+The game will run from repo root so DLLs find correctly.

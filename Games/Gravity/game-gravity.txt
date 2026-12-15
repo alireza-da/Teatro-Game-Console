@@ -1,0 +1,2 @@
+rpoint=. ,5
+up=U,down=D,left=L,right=R,attack=SPACE,exit=ESC,solidblock=#,100,deathblock=B,200,moveblock=^,50,target=.,3,bullet=@,60,gravity=1,g=U,O,B

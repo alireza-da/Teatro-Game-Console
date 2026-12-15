@@ -1,0 +1,8 @@
+rpoint=.,1
+up=U,down=D,left=L,right=R,attack=SPACE,Exit=ESC
+solidblock=#,64
+deathblock=B,32
+moveblock=^,0
+wall=X,8
+bullet=@,4
+character=. ,9

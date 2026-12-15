@@ -1,0 +1,13 @@
+**IMPORTANT - Why It Crashed!**
+
+When you run from `build/Debug/` (repo root), it works because:
+- DLLs are in the same directory or PATH ✓
+- Map and rule files resolve correctly ✓
+
+When you try to run from `Games/<gamename>/`:
+- DLLs are NOT found (not in Windows search PATH) ✗
+- Program crashes immediately after loading rules
+
+**Solution:** Always run `.\\build\\Debug\\teatro.exe` from the **repository root**, not from a game's directory!
+
+Press 'Games' → Select your game to play it!

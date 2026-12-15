@@ -1,0 +1,1 @@
+rpoint=X,8,up=U,down=D,left=L,right=R,attack=SPACE,put=P,exit=ESC,solidblock=#,128,deathblock=X,192,target=B,4,bullet=A,11,rpointScore=10

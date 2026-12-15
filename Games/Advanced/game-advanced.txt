@@ -1,0 +1,14 @@
+rpoint=.,10
+up=U
+down=D
+left=L
+right=R
+attack=SPACE
+Exit=ESC
+solidblock=#,128
+deathblock=X,192
+moveblock=^,224
+wall=W,8
+character=@,9
+bullet=A,11
+time=60

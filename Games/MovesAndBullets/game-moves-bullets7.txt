@@ -1,0 +1,1 @@
+rpoint=B,100,up=U,down=D,left=L,right=R,attack=SPACE,exit=ESC,solidblock=#,10,bullet=A,5

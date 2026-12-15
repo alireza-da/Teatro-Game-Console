@@ -1,0 +1,11 @@
+rpoint=A,3
+up=U,down=D,left=L,right=R,attack=ENTER,put=P,Exit=ESC
+solidblock=#,128
+deathblock=O,192
+moveblock=^,224
+wall=.,11
+bullet=@,12
+character=X,10
+target=$,160
+object=V,9
+opp=B,13

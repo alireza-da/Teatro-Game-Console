@@ -1,0 +1,2 @@
+rpoint=X,10
+up=U,down=D,left=L,right=R,attack=SPACE,put=P,Exit=ESC,solidblock=#,64,deathblock=B,32,moveblock=^,0,target=R,20,bullet=A,8
